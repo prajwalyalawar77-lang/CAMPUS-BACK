@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Search All Items{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-search">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Search</li>
+      </ol>
+    </nav>
+    <span class="page-kicker"><i class="bi bi-search-heart"></i> Global search</span>
+    <h1>Search all items</h1>
+    <p class="mb-0">One search across every lost and found report on CAMPUS BACK.</p>
+  </div>
+</section>
+
+{% include "_items_content.html" %}
+{% endblock %}

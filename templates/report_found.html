@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Report a Found Item{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-found">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Report Found</li>
+      </ol>
+    </nav>
+    <span class="page-kicker"><i class="bi bi-check2-circle"></i> Found item report</span>
+    <h1>Found something that isn't yours?</h1>
+    <p>Thank you for doing the right thing. Post the details and help someone get their belongings back.</p>
+  </div>
+</section>
+
+<section class="page-section pt-4">
+  <div class="container">
+    {% set item_type = 'Found' %}
+    {% include "_report_form.html" %}
+  </div>
+</section>
+{% endblock %}

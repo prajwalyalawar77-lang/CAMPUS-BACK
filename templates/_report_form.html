@@ -1,0 +1,104 @@
+{% set is_lost = item_type == 'Lost' %}
+<form method="post" enctype="multipart/form-data"
+      action="{{ url_for('report_lost') if is_lost else url_for('report_found') }}"
+      class="report-form" novalidate>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="form-surface">
+        <h5 class="form-section-title"><i class="bi bi-info-circle me-2"></i>Item details</h5>
+
+        <div class="row g-3">
+          <div class="col-md-7">
+            <label class="form-label" for="item_name">Item Name <span class="req">*</span></label>
+            <input type="text" class="form-control" id="item_name" name="item_name"
+                   value="{{ form.get('item_name', '') }}"
+                   placeholder="{{ 'e.g. Black Dell laptop' if is_lost else 'e.g. Blue water bottle' }}" required>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label" for="category">Category <span class="req">*</span></label>
+            <select class="form-select" id="category" name="category" required>
+              <option value="" disabled {{ 'selected' if not form.get('category') }}>Choose a category</option>
+              {% for cat in categories %}
+                <option value="{{ cat }}" {{ 'selected' if form.get('category') == cat }}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="description">Description <span class="req">*</span></label>
+            <textarea class="form-control" id="description" name="description" rows="4" maxlength="1000"
+                      placeholder="Describe colour, brand, marks, contents — anything that helps identify it." required>{{ form.get('description', '') }}</textarea>
+            <div class="form-text">Be specific. Distinguishing details speed up recovery.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="item_date">{{ 'Date Lost' if is_lost else 'Date Found' }} <span class="req">*</span></label>
+            <input type="date" class="form-control" id="item_date" name="item_date"
+                   value="{{ form.get('item_date', default_date) }}" max="{{ default_date }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="location">{{ 'Location Lost' if is_lost else 'Location Found' }} <span class="req">*</span></label>
+            <div class="input-icon">
+              <i class="bi bi-geo-alt"></i>
+              <input type="text" class="form-control" id="location" name="location"
+                     value="{{ form.get('location', '') }}"
+                     placeholder="e.g. Central Library, 2nd floor" required>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-surface mt-4">
+        <h5 class="form-section-title"><i class="bi bi-telephone me-2"></i>Contact information</h5>
+        <p class="text-muted small mb-3">So the finder (or owner) can reach you directly.</p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="contact_email">Contact Email <span class="req">*</span></label>
+            <div class="input-icon">
+              <i class="bi bi-envelope"></i>
+              <input type="email" class="form-control" id="contact_email" name="contact_email"
+                     value="{{ form.get('contact_email', g.user.email) }}" required>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="contact_phone">Contact Phone <span class="req">*</span></label>
+            <div class="input-icon">
+              <i class="bi bi-phone"></i>
+              <input type="tel" class="form-control" id="contact_phone" name="contact_phone"
+                     value="{{ form.get('contact_phone', '') }}" placeholder="10-digit mobile number"
+                     pattern="[0-9+\-\s]{7,15}" required>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="form-surface h-100">
+        <h5 class="form-section-title"><i class="bi bi-image me-2"></i>Item photo</h5>
+        <p class="text-muted small">A clear photo dramatically improves recovery chances.</p>
+
+        <label class="upload-drop" for="image">
+          <div class="upload-preview" id="uploadPreview">
+            <i class="bi bi-cloud-arrow-up"></i>
+            <span>Click to upload an image</span>
+          </div>
+          <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp" hidden>
+        </label>
+
+        <div class="upload-hint mt-3">
+          <div><i class="bi bi-check2"></i> PNG, JPG, GIF or WEBP</div>
+          <div><i class="bi bi-check2"></i> Maximum size 5 MB</div>
+          <div><i class="bi bi-check2"></i> Optional but recommended</div>
+        </div>
+      </div>
+
+      <div class="d-grid gap-2 mt-4">
+        <button type="submit" class="btn {{ 'btn-gradient' if is_lost else 'btn-gradient-purple' }} btn-lg">
+          <i class="bi bi-send me-2"></i>Submit {{ item_type }} Report
+        </button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-light">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>

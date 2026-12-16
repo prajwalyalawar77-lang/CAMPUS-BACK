@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}My Reports{% endblock %}
+
+{% block content %}
+<section class="dashboard-head">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="page-kicker"><i class="bi bi-file-earmark-text"></i> My reports</span>
+        <h1 class="mb-1">Your reported items</h1>
+        <p class="text-muted mb-0">Edit, update the status of, or remove reports you've posted.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('report_lost') }}" class="btn btn-gradient"><i class="bi bi-search me-1"></i> Report Lost</a>
+        <a href="{{ url_for('report_found') }}" class="btn btn-gradient-purple"><i class="bi bi-check2-circle me-1"></i> Report Found</a>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-2">
+      <div class="col-6 col-lg-3">
+        <div class="mini-dash"><span>{{ stats.total }}</span><small>Total reports</small></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="mini-dash"><span class="text-primary">{{ stats.lost }}</span><small>Lost items</small></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="mini-dash"><span class="text-success">{{ stats.found }}</span><small>Found items</small></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="mini-dash"><span class="text-warning">{{ stats.recovered }}</span><small>Recovered</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section pt-4">
+  <div class="container">
+    {% if items %}
+      <div class="report-list">
+        {% for item in items %}
+          <article class="report-row">
+            <a href="{{ url_for('item_details', item_id=item.id) }}" class="report-thumb {{ 'placeholder' if not item.image }}">
+              {% if item.image %}
+                <img src="{{ url_for('static', filename='uploads/' ~ item.image) }}" alt="{{ item.item_name }}">
+              {% else %}
+                <i class="bi {{ item.category_icon }}"></i>
+              {% endif %}
+            </a>
+
+            <div class="report-main">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="type-badge static {{ item.type_class }}">{{ item.item_type }}</span>
+                <span class="badge {{ item.status_class }}">{{ item.status }}</span>
+                <span class="pill pill-cat"><i class="bi {{ item.category_icon }}"></i> {{ item.category }}</span>
+              </div>
+              <h3 class="report-title">
+                <a href="{{ url_for('item_details', item_id=item.id) }}">{{ item.item_name }}</a>
+              </h3>
+              <div class="report-meta text-muted small">
+                <span><i class="bi bi-geo-alt"></i> {{ item.location }}</span>
+                <span><i class="bi bi-calendar3"></i> {{ item.item_date.strftime('%d %b %Y') }}</span>
+                <span><i class="bi bi-clock-history"></i> reported {{ item.date_reported.strftime('%d %b %Y') }}</span>
+              </div>
+            </div>
+
+            <div class="report-actions">
+              <a href="{{ url_for('item_details', item_id=item.id) }}" class="btn btn-light btn-sm" title="View">
+                <i class="bi bi-eye"></i><span class="d-lg-none ms-1">View</span>
+              </a>
+              <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn btn-outline-soft btn-sm" title="Edit">
+                <i class="bi bi-pencil"></i><span class="d-lg-none ms-1">Edit</span>
+              </a>
+              <button type="button" class="btn btn-outline-danger btn-sm delete-report"
+                      data-bs-toggle="modal" data-bs-target="#deleteReportModal"
+                      data-name="{{ item.item_name }}"
+                      data-url="{{ url_for('delete_item', item_id=item.id) }}" title="Delete">
+                <i class="bi bi-trash"></i><span class="d-lg-none ms-1">Delete</span>
+              </button>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-file-earmark-plus"></i></div>
+        <h3>You haven't reported anything yet</h3>
+        <p class="text-muted mb-4">When you report a lost or found item, it will appear here for easy management.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a href="{{ url_for('report_lost') }}" class="btn btn-gradient"><i class="bi bi-search me-1"></i> Report Lost Item</a>
+          <a href="{{ url_for('report_found') }}" class="btn btn-gradient-purple"><i class="bi bi-check2-circle me-1"></i> Report Found Item</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="modal fade" id="deleteReportModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-body p-4 text-center">
+        <div class="delete-icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <h5 class="fw-bold">Delete this report?</h5>
+        <p class="text-muted mb-4">"<span id="deleteReportName">this item</span>" will be permanently removed.</p>
+        <form id="deleteReportForm" method="post" class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger px-4">Yes, delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

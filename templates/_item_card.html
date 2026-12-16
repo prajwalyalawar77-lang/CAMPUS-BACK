@@ -1,0 +1,29 @@
+<div class="col-sm-6 col-lg-4 col-xl-3">
+  <article class="item-card h-100">
+    <a href="{{ url_for('item_details', item_id=item.id) }}" class="item-media {{ 'placeholder' if not item.image }}">
+      {% if item.image %}
+        <img src="{{ url_for('static', filename='uploads/' ~ item.image) }}" alt="{{ item.item_name }}" loading="lazy">
+      {% else %}
+        <i class="bi {{ item.category_icon }}"></i>
+      {% endif %}
+      <span class="type-badge {{ item.type_class }}">
+        <i class="bi {{ 'bi-search' if item.item_type == 'Lost' else 'bi-check2-circle' }}"></i>
+        {{ item.item_type }}
+      </span>
+      <span class="status-badge {{ item.status_class }}">{{ item.status }}</span>
+    </a>
+    <div class="item-body">
+      <div class="item-cat"><i class="bi {{ item.category_icon }}"></i> {{ item.category }}</div>
+      <h3 class="item-title">
+        <a href="{{ url_for('item_details', item_id=item.id) }}">{{ item.item_name }}</a>
+      </h3>
+      <ul class="item-meta">
+        <li><i class="bi bi-geo-alt"></i><span>{{ item.location }}</span></li>
+        <li><i class="bi bi-calendar3"></i><span>{{ item.item_date.strftime('%d %b %Y') }}</span></li>
+      </ul>
+      <a href="{{ url_for('item_details', item_id=item.id) }}" class="btn btn-card w-100">
+        View Details <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </article>
+</div>

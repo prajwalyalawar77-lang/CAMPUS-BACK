@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ item.item_name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-search">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('my_reports') }}">My Reports</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('item_details', item_id=item.id) }}">{{ item.item_name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit</li>
+      </ol>
+    </nav>
+    <span class="page-kicker"><i class="bi bi-pencil-square"></i> Edit {{ item.item_type|lower }} report</span>
+    <h1>Edit "{{ item.item_name }}"</h1>
+    <p class="mb-0">Update the details below. Changes appear immediately to everyone browsing CAMPUS BACK.</p>
+  </div>
+</section>
+
+<section class="page-section pt-4">
+  <div class="container">
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('edit_item', item_id=item.id) }}" class="report-form">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="form-surface">
+            <h5 class="form-section-title"><i class="bi bi-info-circle me-2"></i>Item details</h5>
+            <div class="row g-3">
+              <div class="col-md-7">
+                <label class="form-label" for="item_name">Item Name <span class="req">*</span></label>
+                <input type="text" class="form-control" id="item_name" name="item_name"
+                       value="{{ item.item_name }}" required>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label" for="category">Category <span class="req">*</span></label>
+                <select class="form-select" id="category" name="category" required>
+                  {% for cat in categories %}
+                    <option value="{{ cat }}" {{ 'selected' if item.category == cat }}>{{ cat }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="description">Description <span class="req">*</span></label>
+                <textarea class="form-control" id="description" name="description" rows="4" maxlength="1000" required>{{ item.description }}</textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="item_date">{{ 'Date Lost' if item.item_type == 'Lost' else 'Date Found' }} <span class="req">*</span></label>
+                <input type="date" class="form-control" id="item_date" name="item_date"
+                       value="{{ item.item_date.strftime('%Y-%m-%d') }}" max="{{ today }}" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="location">Location <span class="req">*</span></label>
+                <div class="input-icon">
+                  <i class="bi bi-geo-alt"></i>
+                  <input type="text" class="form-control" id="location" name="location" value="{{ item.location }}" required>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-surface mt-4">
+            <h5 class="form-section-title"><i class="bi bi-telephone me-2"></i>Contact information</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="contact_email">Contact Email <span class="req">*</span></label>
+                <div class="input-icon">
+                  <i class="bi bi-envelope"></i>
+                  <input type="email" class="form-control" id="contact_email" name="contact_email" value="{{ item.contact_email }}" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="contact_phone">Contact Phone <span class="req">*</span></label>
+                <div class="input-icon">
+                  <i class="bi bi-phone"></i>
+                  <input type="tel" class="form-control" id="contact_phone" name="contact_phone" value="{{ item.contact_phone }}"
+                         pattern="[0-9+\-\s]{7,15}" required>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="form-surface h-100">
+            <h5 class="form-section-title"><i class="bi bi-image me-2"></i>Item photo</h5>
+            <label class="upload-drop" for="image">
+              <div class="upload-preview {{ 'has-image' if item.image }}" id="uploadPreview">
+                {% if item.image %}
+                  <img src="{{ url_for('static', filename='uploads/' ~ item.image) }}" alt="{{ item.item_name }}">
+                {% else %}
+                  <i class="bi bi-cloud-arrow-up"></i>
+                  <span>Click to upload an image</span>
+                {% endif %}
+              </div>
+              <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp" hidden>
+            </label>
+            <p class="small text-muted mt-2 mb-0">Choose a new file to replace the current photo. Leave empty to keep it.</p>
+          </div>
+
+          <div class="d-grid gap-2 mt-4">
+            <button type="submit" class="btn btn-gradient btn-lg"><i class="bi bi-check2 me-2"></i>Save Changes</button>
+            <a href="{{ url_for('item_details', item_id=item.id) }}" class="btn btn-light">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

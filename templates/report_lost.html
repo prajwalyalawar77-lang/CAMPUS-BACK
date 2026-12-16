@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Report a Lost Item{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-lost">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Report Lost</li>
+      </ol>
+    </nav>
+    <span class="page-kicker"><i class="bi bi-search"></i> Lost item report</span>
+    <h1>Lost something on campus?</h1>
+    <p>Tell us what's missing. The more detail you share, the easier it is for a finder to recognise your item.</p>
+  </div>
+</section>
+
+<section class="page-section pt-4">
+  <div class="container">
+    {% set item_type = 'Lost' %}
+    {% include "_report_form.html" %}
+  </div>
+</section>
+{% endblock %}

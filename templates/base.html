@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CAMPUS BACK — the smart campus lost and found management system. Report lost items, post found items, and reunite students with their belongings.">
+  <title>{% block title %}CAMPUS BACK{% endblock %} · Smart Campus Lost &amp; Found</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+<nav class="navbar navbar-expand-lg navbar-glass sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+      <span class="brand-mark"><i class="bi bi-backpack2-fill"></i></span>
+      <span class="brand-text">CAMPUS<span>BACK</span></span>
+    </a>
+
+    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+            data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-2 text-primary"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav mx-auto mb-3 mb-lg-0 gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('lost_items') }}">Lost Items</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('found_items') }}">Found Items</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('recovered_items') }}">Recovered</a></li>
+        {% if g.user %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('my_reports') }}">My Reports</a></li>
+        {% endif %}
+      </ul>
+
+      <form class="nav-search d-flex mb-3 mb-lg-0 me-lg-3" action="{{ url_for('all_items') }}" method="get" role="search">
+        <i class="bi bi-search"></i>
+        <input type="search" name="q" class="form-control" placeholder="Search items…"
+               value="{{ request.args.get('q', '') if request.endpoint == 'all_items' else '' }}"
+               aria-label="Search items">
+      </form>
+
+      <div class="d-flex align-items-center gap-2">
+        {% if g.user %}
+          <div class="dropdown">
+            <button class="btn user-chip dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="avatar">{{ g.user.initials }}</span>
+              <span class="d-none d-xl-inline">{{ g.user.full_name.split()[0] }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-2">
+              <li class="px-3 py-2">
+                <div class="fw-semibold">{{ g.user.full_name }}</div>
+                <div class="small text-muted">{{ g.user.email }}</div>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{{ url_for('dashboard') }}"><i class="bi bi-grid me-2"></i>Dashboard</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('my_reports') }}"><i class="bi bi-file-earmark-text me-2"></i>My Reports</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('report_lost') }}"><i class="bi bi-plus-circle me-2"></i>Report Lost</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('report_found') }}"><i class="bi bi-check2-circle me-2"></i>Report Found</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            </ul>
+          </div>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-ghost">Log in</a>
+          <a href="{{ url_for('register') }}" class="btn btn-gradient">Sign up free</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-stack container">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'danger' else category }} alert-dismissible fade show shadow-sm d-flex align-items-start gap-2" role="alert">
+          <i class="bi {{ 'bi-check-circle-fill' if category == 'success' else 'bi-exclamation-triangle-fill' if category == 'danger' else 'bi-info-circle-fill' if category == 'info' else 'bi-exclamation-circle-fill' }} mt-1"></i>
+          <div>{{ message }}</div>
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4 py-5">
+      <div class="col-lg-4">
+        <a class="navbar-brand d-flex align-items-center gap-2 mb-3" href="{{ url_for('index') }}">
+          <span class="brand-mark"><i class="bi bi-backpack2-fill"></i></span>
+          <span class="brand-text text-white">CAMPUS<span>BACK</span></span>
+        </a>
+        <p class="text-secondary-emphasis mb-3" style="max-width: 320px;">
+          Lost something? Let's bring it back. CAMPUS BACK connects students who lose belongings
+          with the people who find them — simply, quickly, and safely.
+        </p>
+        <div class="d-flex gap-2">
+          <a href="#" class="social-dot" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="social-dot" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="social-dot" aria-label="Email"><i class="bi bi-envelope"></i></a>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-2 offset-lg-1">
+        <h6 class="footer-heading">Explore</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{{ url_for('lost_items') }}">Lost Items</a></li>
+          <li><a href="{{ url_for('found_items') }}">Found Items</a></li>
+          <li><a href="{{ url_for('recovered_items') }}">Recovered</a></li>
+          <li><a href="{{ url_for('all_items') }}">Search</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="footer-heading">Account</h6>
+        <ul class="list-unstyled footer-links">
+          {% if g.user %}
+            <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('my_reports') }}">My Reports</a></li>
+            <li><a href="{{ url_for('report_lost') }}">Report Lost</a></li>
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+          {% else %}
+            <li><a href="{{ url_for('register') }}">Create Account</a></li>
+            <li><a href="{{ url_for('login') }}">Log In</a></li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <div class="col-lg-3">
+        <h6 class="footer-heading">Campus Helpdesk</h6>
+        <ul class="list-unstyled footer-links">
+          <li><i class="bi bi-geo-alt me-2"></i>Student Services, Main Block</li>
+          <li><i class="bi bi-envelope me-2"></i>help@campusback.edu</li>
+          <li><i class="bi bi-telephone me-2"></i>+91 98765 43210</li>
+          <li><i class="bi bi-clock me-2"></i>Mon – Sat, 9 AM – 5 PM</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 py-4">
+      <span>© {{ current_year }} CAMPUS BACK. Built for students, by students.</span>
+      <span class="d-flex align-items-center gap-1"><i class="bi bi-shield-check"></i> A safe place to reunite with your belongings.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-head">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="page-kicker"><i class="bi bi-grid"></i> Dashboard</span>
+        <h1 class="mb-1">Welcome back, {{ g.user.full_name.split()[0] }}! 👋</h1>
+        <p class="text-muted mb-0">Here's what's happening on campus right now.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('report_lost') }}" class="btn btn-gradient"><i class="bi bi-search me-1"></i> Report Lost</a>
+        <a href="{{ url_for('report_found') }}" class="btn btn-gradient-purple"><i class="bi bi-check2-circle me-1"></i> Report Found</a>
+      </div>
+    </div>
+
+    <div class="row g-3 g-lg-4 mt-2">
+      <div class="col-6 col-lg-3">
+        <a href="{{ url_for('lost_items') }}" class="dash-stat text-decoration-none">
+          <span class="dash-icon icon-lost"><i class="bi bi-search"></i></span>
+          <div>
+            <span class="dash-number">{{ stats.lost }}</span>
+            <span class="dash-label">Lost items</span>
+          </div>
+          <i class="bi bi-arrow-up-right dash-arrow"></i>
+        </a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <a href="{{ url_for('found_items') }}" class="dash-stat text-decoration-none">
+          <span class="dash-icon icon-found"><i class="bi bi-check2-circle"></i></span>
+          <div>
+            <span class="dash-number">{{ stats.found }}</span>
+            <span class="dash-label">Found items</span>
+          </div>
+          <i class="bi bi-arrow-up-right dash-arrow"></i>
+        </a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <a href="{{ url_for('recovered_items') }}" class="dash-stat text-decoration-none">
+          <span class="dash-icon icon-recovered"><i class="bi bi-emoji-smile"></i></span>
+          <div>
+            <span class="dash-number">{{ stats.recovered }}</span>
+            <span class="dash-label">Recovered</span>
+          </div>
+          <i class="bi bi-arrow-up-right dash-arrow"></i>
+        </a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <a href="{{ url_for('my_reports') }}" class="dash-stat text-decoration-none">
+          <span class="dash-icon icon-users"><i class="bi bi-file-earmark-text"></i></span>
+          <div>
+            <span class="dash-number">{{ stats.my_reports }}</span>
+            <span class="dash-label">My reports</span>
+          </div>
+          <i class="bi bi-arrow-up-right dash-arrow"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section pt-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h4 fw-bold mb-0">Recently reported</h2>
+          <a href="{{ url_for('all_items') }}" class="btn btn-light btn-sm">View all</a>
+        </div>
+
+        {% if recent %}
+          <div class="row g-4">
+            {% for item in recent[:4] %}
+              {% include "_item_card.html" %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+            <h3>No items reported yet</h3>
+            <p class="text-muted mb-4">Reports from across campus will show up here.</p>
+            <a href="{{ url_for('report_lost') }}" class="btn btn-gradient">Report the first item</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-4">
+        <div class="side-card mb-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Quick actions</h5>
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('report_lost') }}" class="quick-action">
+              <span class="qa-icon icon-lost"><i class="bi bi-search"></i></span>
+              <span><strong>Report a lost item</strong><small>Something went missing</small></span>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+            <a href="{{ url_for('report_found') }}" class="quick-action">
+              <span class="qa-icon icon-found"><i class="bi bi-check2-circle"></i></span>
+              <span><strong>Report a found item</strong><small>You found something</small></span>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+            <a href="{{ url_for('my_reports') }}" class="quick-action">
+              <span class="qa-icon icon-users"><i class="bi bi-file-earmark-text"></i></span>
+              <span><strong>My reports</strong><small>Manage what you posted</small></span>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+            <a href="{{ url_for('all_items') }}" class="quick-action">
+              <span class="qa-icon icon-recovered"><i class="bi bi-grid"></i></span>
+              <span><strong>Browse everything</strong><small>Search all items</small></span>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="side-card accent-card">
+          <i class="bi bi-shield-check accent-icon"></i>
+          <h5 class="fw-bold">Safety tip</h5>
+          <p class="mb-0 small">Always verify ownership before handing over an item. Meet in a public campus spot such as the library or security desk.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

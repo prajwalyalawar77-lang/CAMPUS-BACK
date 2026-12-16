@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Log In{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="auth-card auth-card-sm">
+      <div class="row g-0">
+        <div class="col-lg-5 auth-aside d-none d-lg-flex">
+          <div>
+            <span class="hero-eyebrow light"><i class="bi bi-shield-check"></i> Welcome back</span>
+            <h2>Pick up right where you left off.</h2>
+            <p>Log in to manage your reports, update item status, and reconnect with your belongings.</p>
+
+            <div class="demo-box">
+              <span class="small text-uppercase fw-bold opacity-75">Demo account</span>
+              <div class="mt-2"><i class="bi bi-envelope me-2"></i>demo@campus.edu</div>
+              <div><i class="bi bi-key me-2"></i>demo123</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="auth-form-wrap">
+            <h1 class="auth-title">Log in to CAMPUS BACK</h1>
+            <p class="text-muted mb-4">Enter your college email and password to continue.</p>
+
+            <form method="post" novalidate class="needs-validation">
+              <div class="mb-3">
+                <label class="form-label" for="email">Email Address</label>
+                <div class="input-icon">
+                  <i class="bi bi-envelope"></i>
+                  <input type="email" class="form-control" id="email" name="email"
+                         value="{{ email }}" placeholder="you@college.edu" required autofocus>
+                </div>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-icon">
+                  <i class="bi bi-lock"></i>
+                  <input type="password" class="form-control" id="password" name="password"
+                         placeholder="Your password" required autocomplete="current-password">
+                  <button type="button" class="toggle-pass" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-gradient btn-lg w-100 mt-3">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Log In
+              </button>
+            </form>
+
+            <p class="text-center text-muted mt-4 mb-0">
+              New to CAMPUS BACK? <a href="{{ url_for('register') }}" class="fw-semibold">Create an account</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

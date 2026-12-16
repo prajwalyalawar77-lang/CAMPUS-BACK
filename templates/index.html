@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block title %}CAMPUS BACK · Lost Something? Let's Bring It Back!{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+<!-- ============================= HERO ============================= -->
+<section class="hero">
+  <div class="hero-orb orb-1"></div>
+  <div class="hero-orb orb-2"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="hero-eyebrow">
+          <i class="bi bi-stars"></i> Smart Campus Lost &amp; Found
+        </span>
+        <h1 class="hero-title">
+          Lost Something?<br>
+          <span class="text-gradient">Let's Bring It Back!</span>
+        </h1>
+        <p class="hero-lead">
+          CAMPUS BACK is your campus lost-and-found hub. Report a missing item in seconds,
+          browse what others have found, and reconnect with your belongings — all in one place.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          {% if g.user %}
+            <a href="{{ url_for('report_lost') }}" class="btn btn-gradient btn-lg">
+              <i class="bi bi-search me-2"></i>Report Lost Item
+            </a>
+            <a href="{{ url_for('report_found') }}" class="btn btn-gradient-purple btn-lg">
+              <i class="bi bi-check2-circle me-2"></i>Report Found Item
+            </a>
+          {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-gradient btn-lg">
+              <i class="bi bi-search me-2"></i>Report Lost Item
+            </a>
+            <a href="{{ url_for('register') }}" class="btn btn-gradient-purple btn-lg">
+              <i class="bi bi-check2-circle me-2"></i>Report Found Item
+            </a>
+          {% endif %}
+          <a href="{{ url_for('all_items') }}" class="btn btn-outline-soft btn-lg">
+            <i class="bi bi-grid me-2"></i>Browse Items
+          </a>
+        </div>
+
+        <div class="hero-proof d-flex flex-wrap align-items-center gap-3">
+          <div class="avatar-stack">
+            <span class="avatar avatar-sm">RS</span>
+            <span class="avatar avatar-sm avatar-purple">AK</span>
+            <span class="avatar avatar-sm avatar-teal">NM</span>
+            <span class="avatar avatar-sm avatar-amber">+</span>
+          </div>
+          <div class="small text-muted">
+            <strong class="text-dark">{{ stats.users }} students</strong> already using CAMPUS BACK<br>
+            <span class="text-warning"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></span>
+            trusted by campus helpdesks
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-visual">
+          <div class="hero-card glass-card main">
+            <div class="hc-head">
+              <span class="hc-dot red"></span><span class="hc-dot amber"></span><span class="hc-dot green"></span>
+              <span class="ms-auto small text-muted">campusback.edu/items</span>
+            </div>
+            <div class="hc-body">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0 fw-bold">Recently reported</h6>
+                <span class="badge rounded-pill bg-primary-subtle text-primary">Live</span>
+              </div>
+              {% for item in recent[:3] %}
+                <a href="{{ url_for('item_details', item_id=item.id) }}" class="mini-item text-decoration-none">
+                  <span class="mini-thumb {{ 'mini-lost' if item.item_type == 'Lost' else 'mini-found' }}">
+                    <i class="bi {{ item.category_icon }}"></i>
+                  </span>
+                  <span class="flex-grow-1">
+                    <span class="d-block fw-semibold text-dark">{{ item.item_name }}</span>
+                    <span class="d-block small text-muted">{{ item.location }}</span>
+                  </span>
+                  <span class="badge {{ item.status_class }}">{{ item.status }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="hero-float float-1">
+            <i class="bi bi-shield-check"></i>
+            <div><strong>Safe exchange</strong><small>Contact verified students</small></div>
+          </div>
+          <div class="hero-float float-2">
+            <i class="bi bi-lightning-charge-fill"></i>
+            <div><strong>Instant</strong><small>Report in under 60 sec</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= STATS ============================= -->
+<section class="stats-strip">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span class="stat-icon icon-lost"><i class="bi bi-search"></i></span>
+        <div><span class="stat-number" data-count="{{ stats.lost }}">{{ stats.lost }}</span><span class="stat-label">Items reported lost</span></div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-icon icon-found"><i class="bi bi-check2-circle"></i></span>
+        <div><span class="stat-number" data-count="{{ stats.found }}">{{ stats.found }}</span><span class="stat-label">Items reported found</span></div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-icon icon-recovered"><i class="bi bi-emoji-smile"></i></span>
+        <div><span class="stat-number" data-count="{{ stats.recovered }}">{{ stats.recovered }}</span><span class="stat-label">Items recovered</span></div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-icon icon-users"><i class="bi bi-people"></i></span>
+        <div><span class="stat-number" data-count="{{ stats.users }}">{{ stats.users }}</span><span class="stat-label">Students onboard</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= RECENT ITEMS ============================= -->
+<section class="page-section">
+  <div class="container">
+    <div class="section-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <span class="section-kicker">Fresh on campus</span>
+        <h2 class="section-title">Recently Reported Items</h2>
+        <p class="text-muted mb-0">The latest lost and found reports from around campus.</p>
+      </div>
+      <a href="{{ url_for('all_items') }}" class="btn btn-ghost">View all items <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    {% if recent %}
+      <div class="row g-4 mt-2">
+        {% for item in recent %}
+          {% include "_item_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+        <h3>Nothing reported yet</h3>
+        <p class="text-muted mb-4">Be the first to post a lost or found item on CAMPUS BACK.</p>
+        <a href="{{ url_for('report_lost') if g.user else url_for('register') }}" class="btn btn-gradient">Get started</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ============================= HOW IT WORKS ============================= -->
+<section class="how-section">
+  <div class="container">
+    <div class="text-center section-head mx-auto">
+      <span class="section-kicker">Simple by design</span>
+      <h2 class="section-title">How CAMPUS BACK Works</h2>
+      <p class="text-muted">From report to reunion in four easy steps.</p>
+    </div>
+
+    <div class="row g-4 mt-2">
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card">
+          <span class="step-number">01</span>
+          <span class="step-icon"><i class="bi bi-person-plus"></i></span>
+          <h4>Create your account</h4>
+          <p>Sign up with your student USN and college email in under a minute.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card">
+          <span class="step-number">02</span>
+          <span class="step-icon"><i class="bi bi-pencil-square"></i></span>
+          <h4>Report the item</h4>
+          <p>Post details, location, date and a photo of the lost or found item.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card">
+          <span class="step-number">03</span>
+          <span class="step-icon"><i class="bi bi-search-heart"></i></span>
+          <h4>Search &amp; match</h4>
+          <p>Browse, filter and search by name, category or campus location.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card">
+          <span class="step-number">04</span>
+          <span class="step-icon"><i class="bi bi-hand-index-thumb"></i></span>
+          <h4>Reunite &amp; recover</h4>
+          <p>Contact the reporter, verify ownership and mark the item recovered.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= FEATURES ============================= -->
+<section class="page-section">
+  <div class="container">
+    <div class="text-center section-head mx-auto">
+      <span class="section-kicker">Everything you need</span>
+      <h2 class="section-title">Built for campus life</h2>
+      <p class="text-muted">Powerful tools that make finding your belongings effortless.</p>
+    </div>
+
+    <div class="row g-4 mt-2">
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <span class="feature-icon"><i class="bi bi-camera"></i></span>
+          <h4>Photo reports</h4>
+          <p>Attach photos so owners can instantly recognise their belongings.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <span class="feature-icon purple"><i class="bi bi-funnel"></i></span>
+          <h4>Smart search &amp; filters</h4>
+          <p>Filter by category, location, status and sort by date or name.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <span class="feature-icon teal"><i class="bi bi-arrow-repeat"></i></span>
+          <h4>Live status tracking</h4>
+          <p>Track items through Lost, Found, Claimed and Recovered stages.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <span class="feature-icon amber"><i class="bi bi-telephone"></i></span>
+          <h4>Direct contact</h4>
+          <p>Reach the reporter by email or phone — no middleman required.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <span class="feature-icon rose"><i class="bi bi-file-earmark-text"></i></span>
+          <h4>My Reports</h4>
+          <p>Review, edit or remove your reports anytime from one dashboard.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <span class="feature-icon indigo"><i class="bi bi-phone"></i></span>
+          <h4>Works everywhere</h4>
+          <p>Fully responsive design that feels native on mobile and desktop.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= CTA ============================= -->
+<section class="cta-wrap">
+  <div class="container">
+    <div class="cta-banner">
+      <div class="cta-orb"></div>
+      <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-8">
+          <h2>Found something on campus?</h2>
+          <p class="mb-0">One small report could make someone's entire day. Help a fellow student get their belongings back.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <a href="{{ url_for('report_found') if g.user else url_for('register') }}" class="btn btn-light btn-lg text-primary fw-bold">
+            <i class="bi bi-check2-circle me-2"></i>Report a Found Item
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

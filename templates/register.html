@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="auth-card">
+      <div class="row g-0">
+        <div class="col-lg-5 auth-aside d-none d-lg-flex">
+          <div>
+            <span class="hero-eyebrow light"><i class="bi bi-stars"></i> Join CAMPUS BACK</span>
+            <h2>Your belongings deserve a way back.</h2>
+            <p>Create a free student account to report lost items, post found items, and get notified when your belongings turn up.</p>
+
+            <ul class="auth-points">
+              <li><i class="bi bi-check-circle-fill"></i> Report lost &amp; found items in seconds</li>
+              <li><i class="bi bi-check-circle-fill"></i> Search across every campus location</li>
+              <li><i class="bi bi-check-circle-fill"></i> Manage all your reports in one place</li>
+              <li><i class="bi bi-check-circle-fill"></i> Update status and mark items recovered</li>
+            </ul>
+
+            <div class="auth-quote">
+              <i class="bi bi-quote"></i>
+              <p>I lost my ID card on Monday and got it back by Tuesday. CAMPUS BACK actually works!</p>
+              <span>— A happy second-year student</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="auth-form-wrap">
+            <h1 class="auth-title">Create your account</h1>
+            <p class="text-muted mb-4">It takes less than a minute. All fields are required.</p>
+
+            <form method="post" action="{{ url_for('register') }}" novalidate class="needs-validation">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="full_name">Full Name</label>
+                  <div class="input-icon">
+                    <i class="bi bi-person"></i>
+                    <input type="text" class="form-control" id="full_name" name="full_name"
+                           value="{{ form.get('full_name', '') }}" placeholder="Ada Lovelace" required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="usn">Student USN</label>
+                  <div class="input-icon">
+                    <i class="bi bi-mortarboard"></i>
+                    <input type="text" class="form-control" id="usn" name="usn"
+                           value="{{ form.get('usn', '') }}" placeholder="1CB21CS001" required>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="email">Email Address</label>
+                  <div class="input-icon">
+                    <i class="bi bi-envelope"></i>
+                    <input type="email" class="form-control" id="email" name="email"
+                           value="{{ form.get('email', '') }}" placeholder="you@college.edu" required>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="department">Department</label>
+                  <select class="form-select" id="department" name="department" required>
+                    <option value="" disabled {{ 'selected' if not form.get('department') }}>Select your department</option>
+                    {% for dept in ["Computer Science", "Information Science", "Electronics & Communication", "Mechanical Engineering", "Civil Engineering", "Electrical & Electronics", "Artificial Intelligence & ML", "Data Science", "Business Administration", "Other"] %}
+                      <option value="{{ dept }}" {{ 'selected' if form.get('department') == dept }}>{{ dept }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="password">Password</label>
+                  <div class="input-icon">
+                    <i class="bi bi-lock"></i>
+                    <input type="password" class="form-control" id="password" name="password"
+                           placeholder="Min. 6 characters" minlength="6" required autocomplete="new-password">
+                    <button type="button" class="toggle-pass" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="confirm_password">Confirm Password</label>
+                  <div class="input-icon">
+                    <i class="bi bi-shield-lock"></i>
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                           placeholder="Repeat password" minlength="6" required autocomplete="new-password">
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-gradient btn-lg w-100 mt-4">
+                <i class="bi bi-person-plus me-2"></i>Create Account
+              </button>
+            </form>
+
+            <p class="text-center text-muted mt-4 mb-0">
+              Already have an account? <a href="{{ url_for('login') }}" class="fw-semibold">Log in</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

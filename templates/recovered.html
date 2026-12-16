@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Recovered Items{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-found">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Recovered</li>
+      </ol>
+    </nav>
+    <span class="page-kicker"><i class="bi bi-emoji-smile"></i> Happy endings</span>
+    <h1>Recovered items</h1>
+    <p class="mb-0">These belongings made it back to their owners. Every card here is a success story.</p>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container">
+    {% if items %}
+      <div class="row g-4">
+        {% for item in items %}
+          {% include "_item_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-emoji-smile"></i></div>
+        <h3>No recovered items yet</h3>
+        <p class="text-muted mb-4">
+          Once a reported item is returned to its owner, mark it as <strong>Recovered</strong>
+          from its details page and it will appear here.
+        </p>
+        <a href="{{ url_for('my_reports') if g.user else url_for('register') }}" class="btn btn-gradient">
+          {{ 'Go to my reports' if g.user else 'Join CAMPUS BACK' }}
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

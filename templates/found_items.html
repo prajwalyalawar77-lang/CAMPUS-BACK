@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Found Items{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-found">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Found Items</li>
+      </ol>
+    </nav>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <span class="page-kicker"><i class="bi bi-check2-circle"></i> Found on campus</span>
+        <h1>Found Items</h1>
+        <p class="mb-0">Is this yours? Explore items fellow students have found and get in touch to claim them.</p>
+      </div>
+      <a href="{{ url_for('report_found') if g.user else url_for('register') }}" class="btn btn-gradient-purple">
+        <i class="bi bi-plus-lg me-1"></i> Report Found Item
+      </a>
+    </div>
+  </div>
+</section>
+
+{% include "_items_content.html" %}
+{% endblock %}

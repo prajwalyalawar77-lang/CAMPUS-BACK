@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{{ item.item_name }}{% endblock %}
+
+{% block content %}
+{% set is_owner = g.user and item.user_id == g.user.id %}
+<section class="page-section">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item">
+          <a href="{{ url_for('lost_items') if item.item_type == 'Lost' else url_for('found_items') }}">{{ item.item_type }} Items</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">{{ item.item_name }}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4 g-lg-5">
+      <div class="col-lg-6">
+        <div class="detail-media {{ 'placeholder' if not item.image }}">
+          {% if item.image %}
+            <img src="{{ url_for('static', filename='uploads/' ~ item.image) }}" alt="{{ item.item_name }}">
+          {% else %}
+            <div class="detail-placeholder">
+              <i class="bi {{ item.category_icon }}"></i>
+              <span>No photo provided</span>
+            </div>
+          {% endif %}
+          <span class="type-badge {{ item.type_class }}">
+            <i class="bi {{ 'bi-search' if item.item_type == 'Lost' else 'bi-check2-circle' }}"></i>
+            {{ item.item_type }} Item
+          </span>
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-6">
+            <div class="mini-stat">
+              <i class="bi bi-calendar-event"></i>
+              <div><small>{{ 'Date lost' if item.item_type == 'Lost' else 'Date found' }}</small>
+                <strong>{{ item.item_date.strftime('%d %b %Y') }}</strong></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="mini-stat">
+              <i class="bi bi-clock-history"></i>
+              <div><small>Reported on</small>
+                <strong>{{ item.date_reported.strftime('%d %b %Y') }}</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <span class="pill pill-cat"><i class="bi {{ item.category_icon }}"></i> {{ item.category }}</span>
+          <span class="badge {{ item.status_class }} px-3 py-2">{{ item.status }}</span>
+          {% if is_owner %}<span class="pill pill-owner"><i class="bi bi-person-check"></i> Your report</span>{% endif %}
+        </div>
+
+        <h1 class="detail-title">{{ item.item_name }}</h1>
+
+        <p class="detail-location">
+          <i class="bi bi-geo-alt-fill"></i>
+          {{ 'Lost at' if item.item_type == 'Lost' else 'Found at' }} <strong>{{ item.location }}</strong>
+        </p>
+
+        <div class="detail-section">
+          <h6 class="detail-heading">Description</h6>
+          <p class="detail-desc">{{ item.description }}</p>
+        </div>
+
+        <div class="reporter-card">
+          <span class="avatar avatar-lg">{{ item.reporter.initials }}</span>
+          <div class="flex-grow-1">
+            <small class="text-muted d-block">Reported by</small>
+            <strong>{{ item.reporter.full_name }}</strong>
+            <div class="small text-muted">{{ item.reporter.department }} · USN {{ item.reporter.usn }}</div>
+          </div>
+        </div>
+
+        <div class="contact-box">
+          <h6 class="detail-heading mb-3"><i class="bi bi-telephone me-2"></i>Contact the reporter</h6>
+          <div class="d-flex flex-column flex-sm-row gap-2">
+            <a href="mailto:{{ item.contact_email }}?subject={{ ('Regarding your ' ~ item.item_type|lower ~ ' item: ' ~ item.item_name)|urlencode }}"
+               class="btn btn-gradient flex-fill">
+              <i class="bi bi-envelope me-2"></i>{{ item.contact_email }}
+            </a>
+            <a href="tel:{{ item.contact_phone }}" class="btn btn-outline-soft flex-fill">
+              <i class="bi bi-phone me-2"></i>{{ item.contact_phone }}
+            </a>
+          </div>
+          <p class="small text-muted mb-0 mt-3">
+            <i class="bi bi-shield-check me-1"></i>
+            For your safety, verify ownership before handing over any item.
+          </p>
+        </div>
+
+        {% if is_owner %}
+          <div class="owner-panel">
+            <h6 class="detail-heading mb-3"><i class="bi bi-gear me-2"></i>Manage this report</h6>
+
+            <form method="post" action="{{ url_for('update_status', item_id=item.id) }}"
+                  class="d-flex flex-wrap gap-2 align-items-center mb-3">
+              <label class="small fw-semibold mb-0" for="status">Update status</label>
+              <select class="form-select form-select-sm w-auto" id="status" name="status">
+                {% for st in all_statuses %}
+                  <option value="{{ st }}" {{ 'selected' if item.status == st }}>{{ st }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-gradient">Save</button>
+            </form>
+
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn btn-outline-soft btn-sm">
+                <i class="bi bi-pencil me-1"></i>Edit report
+              </a>
+              <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                <i class="bi bi-trash me-1"></i>Delete
+              </button>
+            </div>
+          </div>
+
+          <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content border-0 shadow-lg">
+                <div class="modal-body p-4 text-center">
+                  <div class="delete-icon"><i class="bi bi-exclamation-triangle"></i></div>
+                  <h5 class="fw-bold">Delete this report?</h5>
+                  <p class="text-muted">"{{ item.item_name }}" will be permanently removed. This cannot be undone.</p>
+                  <form method="post" action="{{ url_for('delete_item', item_id=item.id) }}" class="d-flex gap-2 justify-content-center">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger px-4">Yes, delete</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
